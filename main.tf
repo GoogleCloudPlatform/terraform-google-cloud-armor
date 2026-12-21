@@ -235,7 +235,7 @@ resource "google_compute_security_policy" "policy" {
             for_each = try(rule.value.rate_limit_options.enforce_on_key_configs, null) != null ? rule.value.rate_limit_options.enforce_on_key_configs : []
             content {
               enforce_on_key_type = enforce_on_key_configs.value.enforce_on_key_type
-              enforce_on_key_name = try(enforce_on_key_configs.value.enforce_on_key_name, null)
+              enforce_on_key_name = try(coalesce(enforce_on_key_configs.value.enforce_on_key_name), "")
             }
           }
 
@@ -260,7 +260,7 @@ resource "google_compute_security_policy" "policy" {
             for_each = try(rule.value.rate_limit_options.exceed_redirect_options, null) != null ? ["exceed_redirect_options"] : []
             content {
               type   = rule.value.rate_limit_options.exceed_redirect_options.type
-              target = try(rule.value.rate_limit_options.exceed_redirect_options.target, null)
+              target = try(coalesce(rule.value.rate_limit_options.exceed_redirect_options.target), "")
             }
           }
         }
