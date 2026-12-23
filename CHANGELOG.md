@@ -8,6 +8,13 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 This changelog is generated automatically based on [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
 
+## [10.0.2](https://github.com/GoogleCloudPlatform/terraform-google-cloud-armor/compare/v10.0.1...v10.0.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* send provider defaults for unset rate_limit_options fields ([#229](https://github.com/GoogleCloudPlatform/terraform-google-cloud-armor/issues/229)) ([2eb8121](https://github.com/GoogleCloudPlatform/terraform-google-cloud-armor/commit/2eb8121aaf648ed2b468a7fc2fe7433db8f604d0))
+
 ## [10.0.1](https://github.com/GoogleCloudPlatform/terraform-google-cloud-armor/compare/v10.0.0...v10.0.1) (2026-11-19)
 
 
