@@ -219,20 +219,23 @@ resource "google_compute_security_policy" "policy" {
       }
 
       # Rate Limit Options Block
+      # Unset fields are sent as 0 / "" rather than null. The provider reads them back from the
+      # API as 0 / "", and `rule` is a set, so a null here shows the rule as replaced on every
+      # plan that touches the policy.
       dynamic "rate_limit_options" {
         for_each = contains(["rate_based_ban", "throttle"], rule.value.action) ? ["rate_limits"] : []
         content {
           conform_action      = "allow"
-          ban_duration_sec    = rule.value.action == "rate_based_ban" ? try(rule.value.rate_limit_options.ban_duration_sec, null) : null
+          ban_duration_sec    = rule.value.action == "rate_based_ban" ? coalesce(try(rule.value.rate_limit_options.ban_duration_sec, null), 0) : 0
           exceed_action       = try(rule.value.rate_limit_options.exceed_action, null)
-          enforce_on_key      = try(rule.value.rate_limit_options.enforce_on_key_configs, null) == null ? try(rule.value.rate_limit_options.enforce_on_key, null) : ""
-          enforce_on_key_name = try(rule.value.rate_limit_options.enforce_on_key_configs, null) == null ? try(rule.value.rate_limit_options.enforce_on_key_name, null) : null
+          enforce_on_key      = try(rule.value.rate_limit_options.enforce_on_key_configs, null) == null ? try(coalesce(rule.value.rate_limit_options.enforce_on_key), "") : ""
+          enforce_on_key_name = try(rule.value.rate_limit_options.enforce_on_key_configs, null) == null ? try(coalesce(rule.value.rate_limit_options.enforce_on_key_name), "") : ""
 
           dynamic "enforce_on_key_configs" {
             for_each = try(rule.value.rate_limit_options.enforce_on_key_configs, null) != null ? rule.value.rate_limit_options.enforce_on_key_configs : []
             content {
               enforce_on_key_type = enforce_on_key_configs.value.enforce_on_key_type
-              enforce_on_key_name = try(enforce_on_key_configs.value.enforce_on_key_name, null)
+              enforce_on_key_name = try(coalesce(enforce_on_key_configs.value.enforce_on_key_name), "")
             }
           }
 
@@ -257,7 +260,7 @@ resource "google_compute_security_policy" "policy" {
             for_each = try(rule.value.rate_limit_options.exceed_redirect_options, null) != null ? ["exceed_redirect_options"] : []
             content {
               type   = rule.value.rate_limit_options.exceed_redirect_options.type
-              target = try(rule.value.rate_limit_options.exceed_redirect_options.target, null)
+              target = try(coalesce(rule.value.rate_limit_options.exceed_redirect_options.target), "")
             }
           }
         }
